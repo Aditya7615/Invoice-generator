@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Garg Readymade &amp; Hosiery — Cloud GST Billing</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f59e0b'/%3E%3Ctext x='32' y='42' font-size='28' font-family='Arial' font-weight='900' text-anchor='middle' fill='%230b1220'%3EGR%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">GR</div>
+      <div>
+        <div class="brand-title">Garg Readymade &amp; Hosiery</div>
+        <div class="brand-sub">GST Billing · HSN Enabled · Permanent Cloud Storage</div>
+      </div>
+    </div>
+    <nav class="top-nav">
+      <button class="nav-tab active" data-view="new">New Bill</button>
+      <button class="nav-tab" data-view="saved">Saved Bills <span class="badge-count" id="nav-count">0</span></button>
+      <button class="nav-tab" data-view="settings">Settings</button>
+    </nav>
+    <div class="top-right">
+      <span class="cloud-pill" id="cloud-pill"><span class="cloud-dot"></span><span id="cloud-text">Connecting...</span></span>
+      <button class="btn btn-sm" id="quick-new-btn" type="button">+ New Blank Bill</button>
+      <button class="btn btn-sm" id="lock-btn" type="button" title="Lock app / change PIN">Lock</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section id="view-new" class="view-section active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Next Auto Invoice No.</div>
+          <div class="stat-value gold" id="stat-next">1793</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Bills Stored in Cloud</div>
+          <div class="stat-value" id="stat-count">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Sales Billed</div>
+          <div class="stat-value green" id="stat-sales">₹0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Current Bill Total</div>
+          <div class="stat-value gold" id="stat-current">₹0.00</div>
+        </div>
+      </div>
+
+      <div class="edit-banner hidden" id="edit-banner">
+        <span id="edit-banner-text">Editing bill</span>
+        <button class="btn btn-sm" id="cancel-edit-btn" type="button">Cancel Edit</button>
+      </div>
+
+      <div class="mobile-switch">
+        <button class="btn btn-sm active" id="mobile-form-btn" type="button">Edit Bill Details</button>
+        <button class="btn btn-sm" id="mobile-preview-btn" type="button">View Live Bill</button>
+      </div>
+
+      <div class="workspace">
+        <div class="editor-col">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span class="step-chip">1</span> Invoice &amp; Dispatch Details</div>
+              <span class="hint" style="margin:0;">Invoice number is editable</span>
+            </div>
+            <div class="card-body form-grid">
+              <div class="form-grid cols-3">
+                <div class="field">
+                  <label for="f-invNo">Invoice No. <span class="req">*</span></label>
+                  <div class="inv-input-wrap">
+                    <input type="text" id="f-invNo" class="inv-input" inputmode="numeric" maxlength="30" value="1793" autocomplete="off" />
+                    <button class="btn btn-sm" id="use-auto-btn" type="button" title="Reset to next auto invoice number">Auto</button>
+                  </div>
+                  <div class="hint" id="inv-hint">Next auto: 1793 · Type any number to override</div>
+                </div>
+                <div class="field">
+                  <label for="f-dated">Invoice Date <span class="req">*</span></label>
+                  <input type="date" id="f-dated" />
+                </div>
+                <div class="field">
+                  <label for="f-copyType">Copy Type</label>
+                  <select id="f-copyType">
+                    <option value="Original Copy">Original Copy</option>
+                    <option value="Duplicate Copy">Duplicate Copy</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-grid cols-4">
+                <div class="field">
+                  <label for="f-placeOfSupply">Place of Supply</label>
+                  <input type="text" id="f-placeOfSupply" value="Rajasthan (08)" />
+                </div>
+                <div class="field">
+                  <label for="f-stateCode">State Code</label>
+                  <input type="text" id="f-stateCode" value="08" maxlength="10" />
+                </div>
+                <div class="field">
+                  <label for="f-reverseCharge">Reverse Charge</label>
+                  <select id="f-reverseCharge">
+                    <option value="N">N</option>
+                    <option value="Y">Y</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-grNo">GR / RR No.</label>
+                  <input type="text" id="f-grNo" placeholder="GR number" />
+                </div>
+              </div>
+              <div class="form-grid cols-3">
+                <div class="field">
+                  <label for="f-transport">Mode of Transport</label>
+                  <input type="text" id="f-transport" placeholder="By Road" />
+                </div>
+                <div class="field">
+                  <label for="f-delivery">Station / Place of Delivery</label>
+                  <input type="text" id="f-delivery" placeholder="Destination station" />
+                </div>
+                <div class="field">
+                  <label for="f-ewayNo">E-Way Bill No.</label>
+                  <input type="text" id="f-ewayNo" placeholder="E-Way Bill number" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span class="step-chip">2</span> Customer Details (Billed To / Shipped To)</div>
+            </div>
+            <div class="card-body form-grid">
+              <div class="form-grid cols-3">
+                <div class="field">
+                  <label for="f-partyName">Party / Firm Name <span class="req">*</span></label>
+                  <input type="text" id="f-partyName" placeholder="Customer shop / firm name" maxlength="120" />
+                </div>
+                <div class="field">
+                  <label for="f-partyGST">Party GSTIN</label>
+                  <input type="text" id="f-partyGST" placeholder="15-char GSTIN (optional)" maxlength="15" style="text-transform:uppercase;" />
+                </div>
+                <div class="field">
+                  <label for="f-partyState">Party State</label>
+                  <input type="text" id="f-partyState" value="Rajasthan" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="f-partyAddress">Party Address</label>
+                <input type="text" id="f-partyAddress" placeholder="Shop address, city" maxlength="240" />
+              </div>
+              <label class="check-line">
+                <input type="checkbox" id="same-as-billing" checked />
+                Shipped To is same as Billed To
+              </label>
+              <div class="form-grid cols-2 hidden" id="ship-fields">
+                <div class="field">
+                  <label for="f-shipName">Shipped To Name</label>
+                  <input type="text" id="f-shipName" placeholder="Consignee name" />
+                </div>
+                <div class="field">
+                  <label for="f-shipGST">Shipped To GSTIN</label>
+                  <input type="text" id="f-shipGST" placeholder="GSTIN (optional)" maxlength="15" style="text-transform:uppercase;" />
+                </div>
+                <div class="field">
+                  <label for="f-shipAddress">Shipped To Address</label>
+                  <input type="text" id="f-shipAddress" placeholder="Delivery address" />
+                </div>
+                <div class="field">
+                  <label for="f-shipState">Shipped To State</label>
+                  <input type="text" id="f-shipState" value="Rajasthan" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span class="step-chip">3</span> Products &amp; HSN Code (4 Fixed Products)</div>
+              <button class="btn btn-sm" id="add-row-btn" type="button">+ Add Item Row</button>
+            </div>
+            <div class="card-body">
+              <div class="quick-products" id="quick-products"></div>
+              <div class="items-table-wrap">
+                <div class="items-grid-head">
+                  <div>#</div>
+                  <div>Product</div>
+                  <div>HSN Code</div>
+                  <div>Qty</div>
+                  <div>Unit</div>
+                  <div>Rate ₹</div>
+                  <div>Amount ₹</div>
+                  <div></div>
+                </div>
+                <div id="items-body"></div>
+              </div>
+              <div class="hint">Click a product chip above to quick-add it, or pick from the dropdown. HSN fills automatically and stays editable.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span class="step-chip">4</span> GST, Discount &amp; Bank Details</div>
+            </div>
+            <div class="card-body form-grid">
+              <div class="totals-layout">
+                <div class="form-grid">
+                  <div class="form-grid cols-2">
+                    <div class="field">
+                      <label for="f-taxMode">Tax Type</label>
+                      <select id="f-taxMode">
+                        <option value="cgst_sgst">CGST + SGST</option>
+                        <option value="igst">IGST</option>
+                        <option value="none">No GST (Nil)</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="f-taxRate">GST Rate (Total %)</label>
+                      <input type="number" id="f-taxRate" min="0" max="28" step="0.25" value="5" />
+                      <div class="rate-btns">
+                        <button type="button" class="rate-chip active" data-rate="5">5%</button>
+                        <button type="button" class="rate-chip" data-rate="12">12%</button>
+                        <button type="button" class="rate-chip" data-rate="18">18%</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="f-discount">Discount (₹)</label>
+                    <input type="number" id="f-discount" min="0" step="0.01" value="0" />
+                  </div>
+                  <div class="form-grid cols-2">
+                    <div class="field">
+                      <label for="f-bankName">Bank Name</label>
+                      <input type="text" id="f-bankName" placeholder="e.g. SBI / PNB" />
+                    </div>
+                    <div class="field">
+                      <label for="f-ifsc">IFSC</label>
+                      <input type="text" id="f-ifsc" placeholder="IFSC code" style="text-transform:uppercase;" />
+                    </div>
+                    <div class="field">
+                      <label for="f-acNo">A/c No.</label>
+                      <input type="text" id="f-acNo" placeholder="Account number" />
+                    </div>
+                    <div class="field">
+                      <label for="f-branch">Branch</label>
+                      <input type="text" id="f-branch" placeholder="Branch name" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="f-notes">Note on Bill (optional)</label>
+                    <input type="text" id="f-notes" placeholder="Optional remark printed below amount in words" maxlength="200" />
+                  </div>
+                </div>
+                <div class="summary-box">
+                  <div class="sum-row"><span>Subtotal</span><span id="sum-sub">₹0.00</span></div>
+                  <div class="sum-row" id="sum-disc-row" style="display:none;"><span>Discount</span><span id="sum-disc">₹0.00</span></div>
+                  <div class="sum-row"><span><b>Taxable Amount</b></span><span id="sum-taxable">₹0.00</span></div>
+                  <div class="sum-row" id="sum-cgst-row"><span id="sum-cgst-label">CGST</span><span id="sum-cgst">₹0.00</span></div>
+                  <div class="sum-row" id="sum-sgst-row"><span id="sum-sgst-label">SGST</span><span id="sum-sgst">₹0.00</span></div>
+                  <div class="sum-row" id="sum-igst-row" style="display:none;"><span id="sum-igst-label">IGST</span><span id="sum-igst">₹0.00</span></div>
+                  <div class="sum-row grand"><span>Grand Total</span><span id="sum-grand">₹0.00</span></div>
+                  <div class="sum-words" id="sum-words">Rupees Zero Only</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-green btn-lg" id="save-bill-btn" type="button">Save Bill to Cloud</button>
+              <button class="btn btn-primary btn-lg" id="save-next-btn" type="button">Save &amp; Start Next Bill</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-lg" id="preview-print-btn" type="button">Print / Save PDF</button>
+              <button class="btn" id="clear-form-btn" type="button">New Blank Bill</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="preview-col">
+          <div class="card" style="margin-bottom:0;">
+            <div class="preview-toolbar">
+              <span class="preview-title">LIVE BILL PREVIEW · A4 PORTRAIT</span>
+              <div class="zoom-controls">
+                <button class="btn btn-sm" id="zoom-out" type="button">−</button>
+                <span class="zoom-label" id="zoom-label">72%</span>
+                <button class="btn btn-sm" id="zoom-in" type="button">+</button>
+                <button class="btn btn-sm btn-primary" id="preview-top-print" type="button">Print</button>
+              </div>
+            </div>
+            <div class="preview-stage">
+              <div class="preview-zoom-box" id="preview-zoom-box">
+                <div id="live-preview"></div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="view-saved" class="view-section">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Filtered Bills</div>
+          <div class="stat-value" id="s-total-count">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Sales (Filtered)</div>
+          <div class="stat-value green" id="s-total-sales">₹0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">GST Collected (Filtered)</div>
+          <div class="stat-value" id="s-total-tax">₹0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Next Auto Invoice</div>
+          <div class="stat-value gold" id="s-next-inv">1793</div>
+        </div>
+      </div>
+
+      <div class="toolbar-card">
+        <input type="search" id="s-search" class="grow" placeholder="Search invoice no., party name, GSTIN, product or HSN..." />
+        <input type="month" id="s-month" title="Filter by month" />
+        <button class="btn btn-sm" id="s-clear" type="button">Clear Filters</button>
+        <button class="btn btn-sm" id="s-refresh" type="button">Refresh</button>
+        <button class="btn btn-sm btn-primary" id="s-csv" type="button">Export CSV</button>
+      </div>
+
+      <div class="saved-list" id="saved-list"></div>
+    </section>
+
+    <section id="view-settings" class="view-section">
+      <div class="info-banner">
+        <b>Permanent Cloud Database:</b> Every saved bill, shop setting, bank detail and invoice counter is stored on the backend in private Vercel Blob cloud storage — not in browser LocalStorage. Your bills are safe even if you clear browser data or open from another device.
+      </div>
+      <div class="settings-grid">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-head"><div class="card-title">Shop Profile &amp; Bill Defaults</div></div>
+          <div class="card-body form-grid">
+            <div class="field"><label for="st-shopName">Shop Name</label><input id="st-shopName" type="text" /></div>
+            <div class="form-grid cols-2">
+              <div class="field"><label for="st-tagline">Tagline</label><input id="st-tagline" type="text" /></div>
+              <div class="field"><label for="st-greeting">Greeting</label><input id="st-greeting" type="text" /></div>
+            </div>
+            <div class="form-grid cols-2">
+              <div class="field"><label for="st-gstin">Shop GSTIN</label><input id="st-gstin" type="text" /></div>
+              <div class="field"><label for="st-phone">Phone Numbers</label><input id="st-phone" type="text" /></div>
+            </div>
+            <div class="field"><label for="st-address">Shop Address</label><input id="st-address" type="text" /></div>
+            <div class="form-grid cols-3">
+              <div class="field"><label for="st-placeOfSupply">Place of Supply</label><input id="st-placeOfSupply" type="text" /></div>
+              <div class="field"><label for="st-stateCode">State Code</label><input id="st-stateCode" type="text" /></div>
+              <div class="field"><label for="st-partyState">Default Party State</label><input id="st-partyState" type="text" /></div>
+            </div>
+            <div class="form-grid cols-2">
+              <div class="field">
+                <label for="st-taxMode">Default Tax Type</label>
+                <select id="st-taxMode">
+                  <option value="cgst_sgst">CGST + SGST</option>
+                  <option value="igst">IGST</option>
+                  <option value="none">No GST (Nil)</option>
+                </select>
+              </div>
+              <div class="field"><label for="st-taxRate">Default GST Rate (%)</label><input id="st-taxRate" type="number" min="0" max="28" step="0.25" /></div>
+            </div>
+            <div class="field"><label for="st-terms">Terms &amp; Conditions (one per line)</label><textarea id="st-terms"></textarea></div>
+            <button class="btn btn-primary btn-lg" id="save-settings-btn" type="button">Save Settings to Cloud</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head"><div class="card-title">Default Bank Details</div></div>
+            <div class="card-body form-grid cols-2">
+              <div class="field"><label for="st-bankName">Bank Name</label><input id="st-bankName" type="text" placeholder="Bank name" /></div>
+              <div class="field"><label for="st-ifsc">IFSC</label><input id="st-ifsc" type="text" placeholder="IFSC" /></div>
+              <div class="field"><label for="st-acNo">A/c No.</label><input id="st-acNo" type="text" placeholder="Account number" /></div>
+              <div class="field"><label for="st-branch">Branch</label><input id="st-branch" type="text" placeholder="Branch" /></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head"><div class="card-title">Invoice Number Sequence</div></div>
+            <div class="card-body form-grid">
+              <div class="field">
+                <label for="st-nextInvoice">Next Auto Invoice Number</label>
+                <input type="number" id="st-nextInvoice" min="1" step="1" class="inv-input" />
+                <div class="hint">
+                  Example: If a bill is saved with invoice number <b>1819</b>, the next new bill automatically starts at <b>1820</b>. You can still type any custom invoice number on any bill. Deleting an older bill never lowers this counter.
+                </div>
+              </div>
+              <button class="btn btn-primary" id="save-counter-btn" type="button">Set Next Invoice Number</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="pin-modal">
+    <div class="modal-box">
+      <h2 class="modal-title">Shop PIN Required</h2>
+      <p class="modal-text">Enter your shop PIN to unlock billing and access cloud-stored invoices.</p>
+      <form id="pin-form" class="form-grid">
+        <input type="password" id="pin-input" inputmode="numeric" autocomplete="current-password" placeholder="Enter PIN" style="font-size:20px;letter-spacing:3px;text-align:center;" />
+        <label class="check-line"><input type="checkbox" id="pin-remember" checked /> Remember PIN on this device</label>
+        <div id="pin-error" style="color:#fca5a5;font-size:13px;font-weight:600;"></div>
+        <button type="submit" class="btn btn-primary btn-lg" id="pin-submit-btn">Unlock Billing</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="confirm-modal">
+    <div class="modal-box">
+      <h2 class="modal-title" id="confirm-title">Confirm</h2>
+      <p class="modal-text" id="confirm-text"></p>
+      <div class="modal-actions">
+        <button class="btn" id="confirm-no" type="button">Cancel</button>
+        <button class="btn btn-danger" id="confirm-yes" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="print-modal">
+    <div class="modal-box modal-wide">
+      <div class="modal-print-bar">
+        <div style="font-weight:800;">Print / Save as PDF · A4 Portrait · Single Page</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" id="print-close-btn" type="button">Close</button>
+          <button class="btn btn-primary" id="print-now-btn" type="button">Print / Save PDF</button>
+        </div>
+      </div>
+      <div class="modal-paper-wrap">
+        <div class="preview-zoom-box" id="modal-paper-box" style="zoom:0.86;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
+  <div id="print-root"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

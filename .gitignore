@@ -1,0 +1,15 @@
+# Dependencies & build output
+node_modules/
+dist/
+.vercel/
+
+# Environment files (never commit secrets or shop PIN)
+.env
+.env.*
+!.env.example
+
+# Local runtime & test artifacts
+.data/
+artifacts/
+*.log
+.DS_Store
