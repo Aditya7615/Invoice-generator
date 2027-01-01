@@ -168,12 +168,12 @@ export function buildInvoiceHtml(bill, settings = {}) {
   const partyStateLine = `${escapeHtml(b.partyState || 'Rajasthan')}${stateCode ? ` (${escapeHtml(stateCode)})` : ''}`;
   const shipState = b.shipState || b.partyState || 'Rajasthan';
   const shipStateLine = `${escapeHtml(shipState)}${stateCode ? ` (${escapeHtml(stateCode)})` : ''}`;
-  const compactClass = items.length > 14 ? ' bill-compact bill-xcompact' : items.length > 4 ? ' bill-compact' : '';
+  const compactClass = items.length > 10 ? ' bill-compact bill-xcompact' : items.length > 4 ? ' bill-compact' : '';
 
   return `<div class="bill-sheet${compactClass}">
     <div class="bill-inner">
       <header class="bill-head">
-        <div class="bill-greeting">&#128591; ${escapeHtml(greeting)} &#128591;</div>
+        <div class="bill-greeting">${escapeHtml(greeting)}</div>
         <div class="bill-meta-top">
           <span>GSTIN : ${escapeHtml(gstin)}</span>
           <span class="bill-copy-badge">${escapeHtml(copyType)}</span>

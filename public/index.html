@@ -24,7 +24,6 @@
     <div class="top-right">
       <span class="cloud-pill" id="cloud-pill"><span class="cloud-dot"></span><span id="cloud-text">Connecting...</span></span>
       <button class="btn btn-sm" id="quick-new-btn" type="button">+ New Blank Bill</button>
-      <button class="btn btn-sm" id="lock-btn" type="button" title="Lock app / change PIN">Lock</button>
     </div>
   </header>
 
@@ -266,11 +265,11 @@
           </div>
 
           <div class="action-bar">
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div class="act-group act-primary" style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn btn-green btn-lg" id="save-bill-btn" type="button">Save Bill to Cloud</button>
               <button class="btn btn-primary btn-lg" id="save-next-btn" type="button">Save &amp; Start Next Bill</button>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div class="act-group act-secondary" style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn btn-lg" id="preview-print-btn" type="button">Print / Save PDF</button>
               <button class="btn" id="clear-form-btn" type="button">New Blank Bill</button>
             </div>
@@ -397,7 +396,7 @@
     </section>
   </main>
 
-  <div class="modal-backdrop" id="pin-modal">
+  <div class="modal-backdrop hidden" id="pin-modal">
     <div class="modal-box">
       <h2 class="modal-title">Shop PIN Required</h2>
       <p class="modal-text">Enter your shop PIN to unlock billing and access cloud-stored invoices.</p>

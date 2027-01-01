@@ -52,7 +52,6 @@ const state = {
 };
 
 let rowSeq = 1;
-let pinPromiseResolve = null;
 
 function todayLocalISO() {
   const d = new Date();
@@ -215,13 +214,13 @@ function renderItems() {
       const amt = (Number(it.qty) || 0) * (Number(it.rate) || 0);
       return `<div class="item-row" data-key="${it.key}">
         <div class="row-num">${idx + 1}</div>
-        <select class="it-prod">${prodOptions}</select>
-        <input type="text" class="it-hsn" inputmode="numeric" maxlength="10" value="${escapeHtml(it.hsn)}" placeholder="HSN" />
-        <input type="number" class="it-qty" min="0" step="any" value="${escapeHtml(it.qty)}" placeholder="0" />
-        <select class="it-unit">${unitOptions}</select>
-        <input type="number" class="it-rate" min="0" step="0.01" value="${escapeHtml(it.rate)}" placeholder="0.00" />
-        <div class="row-amt">₹${fmtMoney(amt)}</div>
-        <button type="button" class="icon-del it-del" title="Remove row">×</button>
+        <label class="ic ic-prod"><span class="m-lbl">Product</span><select class="it-prod">${prodOptions}</select></label>
+        <label class="ic ic-hsn"><span class="m-lbl">HSN Code</span><input type="text" class="it-hsn" inputmode="numeric" maxlength="10" value="${escapeHtml(it.hsn)}" placeholder="HSN" /></label>
+        <label class="ic ic-qty"><span class="m-lbl">Qty</span><input type="number" class="it-qty" min="0" step="any" inputmode="decimal" value="${escapeHtml(it.qty)}" placeholder="0" /></label>
+        <label class="ic ic-unit"><span class="m-lbl">Unit</span><select class="it-unit">${unitOptions}</select></label>
+        <label class="ic ic-rate"><span class="m-lbl">Rate ₹</span><input type="number" class="it-rate" min="0" step="0.01" inputmode="decimal" value="${escapeHtml(it.rate)}" placeholder="0.00" /></label>
+        <div class="ic ic-amt"><span class="m-lbl">Amount ₹</span><div class="row-amt">₹${fmtMoney(amt)}</div></div>
+        <button type="button" class="icon-del it-del" title="Remove row" aria-label="Remove item row">×</button>
       </div>`;
     })
     .join('');
@@ -500,6 +499,15 @@ function switchView(view) {
     $(`view-${v}`).classList.toggle('active', v === view);
   });
   if (view === 'saved') renderSavedView();
+  if (view === 'new' && window.innerWidth <= 1180) setMobileMode('form');
+}
+
+function setMobileMode(mode) {
+  document.body.classList.toggle('mobile-mode-form', mode === 'form');
+  document.body.classList.toggle('mobile-mode-preview', mode === 'preview');
+  $('mobile-form-btn').classList.toggle('active', mode === 'form');
+  $('mobile-preview-btn').classList.toggle('active', mode === 'preview');
+  if (mode === 'preview') requestAnimationFrame(() => fitInitialZoom());
 }
 
 function getFilteredBills() {
@@ -579,6 +587,15 @@ function openPrintModal(bill) {
   $('modal-paper-box').innerHTML = buildInvoiceHtml(bill, state.settings);
   $('print-root').innerHTML = buildInvoiceHtml(bill, state.settings);
   $('print-modal').classList.remove('hidden');
+  fitModalZoom();
+}
+
+function fitModalZoom() {
+  const wrap = document.querySelector('.modal-paper-wrap');
+  if (!wrap) return;
+  const avail = wrap.clientWidth - 16;
+  const z = Math.max(0.25, Math.min(0.86, avail / 733));
+  $('modal-paper-box').style.zoom = String(z);
 }
 
 function printBill(bill) {
@@ -689,16 +706,16 @@ function populateSettingsForm() {
 }
 
 function setZoom(z) {
-  state.zoom = Math.min(1.3, Math.max(0.4, Math.round(z * 100) / 100));
+  state.zoom = Math.min(1.3, Math.max(0.25, Math.round(z * 100) / 100));
   $('preview-zoom-box').style.zoom = String(state.zoom);
   $('zoom-label').textContent = `${Math.round(state.zoom * 100)}%`;
 }
 
 function fitInitialZoom() {
   const stage = document.querySelector('.preview-stage');
-  if (!stage) return;
-  const width = stage.clientWidth - 36;
-  if (width > 200) setZoom(Math.min(0.9, width / 733));
+  if (!stage || !stage.clientWidth) return;
+  const width = stage.clientWidth - 24;
+  if (width > 120) setZoom(Math.min(0.95, width / 733));
 }
 
 function bindEvents() {
@@ -710,13 +727,6 @@ function bindEvents() {
     switchView('new');
     resetForm();
   });
-  $('lock-btn').addEventListener('click', () => {
-    localStorage.removeItem('garg_shop_pin');
-    sessionStorage.removeItem('garg_shop_pin');
-    state.pin = '';
-    openPinModal('');
-  });
-
   $('pin-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const pin = $('pin-input').value.trim();
@@ -887,18 +897,8 @@ function bindEvents() {
   $('zoom-out').addEventListener('click', () => setZoom(state.zoom - 0.06));
   $('zoom-in').addEventListener('click', () => setZoom(state.zoom + 0.06));
 
-  $('mobile-form-btn').addEventListener('click', () => {
-    document.body.classList.remove('mobile-mode-preview');
-    document.body.classList.add('mobile-mode-form');
-    $('mobile-form-btn').classList.add('active');
-    $('mobile-preview-btn').classList.remove('active');
-  });
-  $('mobile-preview-btn').addEventListener('click', () => {
-    document.body.classList.remove('mobile-mode-form');
-    document.body.classList.add('mobile-mode-preview');
-    $('mobile-preview-btn').classList.add('active');
-    $('mobile-form-btn').classList.remove('active');
-  });
+  $('mobile-form-btn').addEventListener('click', () => setMobileMode('form'));
+  $('mobile-preview-btn').addEventListener('click', () => setMobileMode('preview'));
 
   $('s-search').addEventListener('input', renderSavedView);
   $('s-month').addEventListener('input', renderSavedView);
@@ -996,11 +996,20 @@ function bindEvents() {
   });
 
   window.addEventListener('resize', () => {
-    if (window.innerWidth > 1180) document.body.classList.remove('mobile-mode-form', 'mobile-mode-preview');
+    if (window.innerWidth > 1180) {
+      document.body.classList.remove('mobile-mode-form', 'mobile-mode-preview');
+      $('mobile-form-btn').classList.add('active');
+      $('mobile-preview-btn').classList.remove('active');
+    } else if (!document.body.classList.contains('mobile-mode-form') && !document.body.classList.contains('mobile-mode-preview')) {
+      setMobileMode('form');
+    }
+    if ($('print-modal') && !$('print-modal').classList.contains('hidden')) fitModalZoom();
+    if (document.body.classList.contains('mobile-mode-preview')) fitInitialZoom();
   });
 }
 
 bindEvents();
+if (window.innerWidth <= 1180) setMobileMode('form');
 fitInitialZoom();
 bootstrap();
 

@@ -7,7 +7,7 @@ Full-stack serverless billing web app for **Garg Readymade & Hosiery, Jaipur**, 
 - **App URL:** https://garg-invoice.vercel.app
 - **Repo:** https://github.com/Aditya7615/Invoice-generator
 - **Storage:** Private Vercel Blob store `garg-invoice-blob` (bills persist across devices, browsers, redeployments, and cold starts — nothing bill-related is kept only in `localStorage`).
-- **Security:** Protected by `SHOP_PIN`. The browser asks for the PIN once (remembers it on that device), and every API call requires header `x-shop-pin`. Only `/api/health` and static assets are public.
+- **Access:** Opens directly with **no PIN lock** (PIN lock removed per shop owner request). Optional: setting `SHOP_PIN` in Vercel env vars re-enables PIN protection.
 
 ## Fixed Products & HSN Codes
 
@@ -35,20 +35,20 @@ Four fixed products (auto-fill HSN, and HSN remains editable per row, numeric 2�
 
 ## Bill Layout & Original Details
 
-Every bill is rendered on a **single A4 portrait page** (`@page { size: A4 portrait; margin: 8mm; }`) with **dark heavy borders/bands** and **large bold text** (14px item rows, 20px invoice number, 31px shop name, dark Grand Total band), with automatic density tiers so 1–20 item rows always fit on one page:
+Every bill is rendered on a **single A4 portrait page** (`@page { size: A4 portrait; margin: 8mm; }`) in a **pure black-and-white printer-friendly format** — pure `#000` ink on `#fff` paper, crisp black rules and double top/bottom Grand Total borders, zero dark solid-fill bands or grey boxes (saves toner and avoids grey smudges on B&W printers) — and **large bold text** (14px item rows, 21px invoice number, 31px shop name, 21px Grand Total amount), with automatic density tiers so 1–20 item rows always fit on one page:
 
 - 1–4 items: normal large-text layout
-- 5–14 items: `.bill-compact`
-- 15–20 items: `.bill-compact.bill-xcompact` (max `20` rows enforced in UI and backend)
+- 5–10 items: `.bill-compact`
+- 11–20 items: `.bill-compact.bill-xcompact` (max `20` rows enforced in UI and backend)
 
 All original bill details are preserved:
 
-- `Garg Readymade & Hosiery`, `Wholesale of Readymade Item`, greeting `🙏 Giriraj Dharan Ki Jai 🙏`
+- `Garg Readymade & Hosiery`, `Wholesale of Readymade Item`, greeting `Giriraj Dharan Ki Jai`
 - GSTIN `08ASZPG2729D2ZG`, `Siddhi Vinayak Complex, Sindhi Colony, Sikar House, Jaipur`, `Tel. : 8955262340 / 9413578134`
 - `TAX INVOICE` bar, `Original Copy` / `Duplicate Copy` badge
 - Invoice No., Dated, Place of Supply, State Code, Reverse Charge, GR/RR, Transport, Station / Delivery, E-Way Bill No.
 - Billed To and Shipped To (party name, GSTIN, address, state + code)
-- Item table: `#`, `Description of Goods`, `HSN`, `Qty.`, `Unit`, `Price`, `Amount (₹)`, Subtotal, Discount, Taxable Value, CGST/SGST (`rate/2` each, e.g. `2.5%` for 5% total) or IGST, dark Grand Total row with total Qty
+- Item table: `#`, `Description of Goods`, `HSN`, `Qty.`, `Unit`, `Price`, `Amount (₹)`, Subtotal, Discount, Taxable Value, CGST/SGST (`rate/2` each, e.g. `2.5%` for 5% total) or IGST, bold bordered Grand Total row with total Qty
 - Tax summary table (`Tax Rate`, `Taxable Amt.`, `CGST`, `SGST`, `IGST`, `Total Tax`)
 - Amount in words (Indian numbering: Crore / Lakh / Thousand, paise supported)
 - Bank / IFSC / A/c No. / Branch, Terms & Conditions (3 defaults, editable in Settings), Receiver's Signature, `for Garg Readymade & Hosiery`, `Authorised Signatory`
@@ -60,7 +60,8 @@ All original bill details are preserved:
 - **Save & Print:** save to cloud, `Save & Start Next Bill` advances cleanly, `Print / Save PDF` prints only the bill (`#print-root` isolated in `@media print`).
 - **Saved Bills:** permanent cloud list with search (invoice no, party, GSTIN, item/HSN), month filter, CSV export, View/Print, Edit (update same bill), Copy (duplicate as new bill with next auto number), and Delete (with confirmation modal).
 - **Settings:** shop info, default bank details (saved in cloud so future bills prefill them), tax rate, terms, and next auto invoice counter setter.
-- **Security:** `SHOP_PIN` timing-safe check on every API route; PIN kept in `localStorage` (remembered) or `sessionStorage` on the device.
+- **Mobile friendly:** On phones and tablets, item rows become labeled touch-friendly cards (Product, HSN, Qty, Unit, Rate, Amount, Delete — no horizontal scrolling), inputs use 16px+ font to avoid iOS auto-zoom, nav tabs go full width, a sticky `Edit Bill Details` / `View Live Bill` toggle shows either the form or a screen-fitted live preview, Saved Bills become responsive cards, and modals fit screen width.
+- **Optional security:** Unlocked by default. If `SHOP_PIN` is set in env vars, `lib/http.js` enforces a timing-safe PIN check (`x-shop-pin` header) on every API route and the UI shows the PIN modal on HTTP 401.
 
 ## Architecture
 
@@ -122,7 +123,7 @@ If the app is running on Vercel **without** Blob configured, API routes return `
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `SHOP_PIN` | Yes (strongly recommended) | Secret PIN required in `x-shop-pin` header / login modal. |
+| `SHOP_PIN` | No (unset = no lock) | Optional PIN required in `x-shop-pin` header when set. Leave unset for lock-free access. |
 | `BLOB_READ_WRITE_TOKEN` | For cloud storage | Static read-write token for the private Blob store (auto-added by `vercel storage connect --add-rw-token`). |
 | `BLOB_STORE_ID` | Optional | Blob store id (used with `VERCEL_OIDC_TOKEN` only on Vercel itself when `BLOB_READ_WRITE_TOKEN` is not set). |
 | `BLOB_PREFIX` | Optional | Blob key prefix override. |
@@ -135,7 +136,7 @@ Prerequisites: Node.js 22 (`package.json` engines `22.x`), npm.
 
 ```bash
 npm install
-cp .env.example .env.local   # set SHOP_PIN=... (and Blob token if testing cloud storage locally)
+cp .env.example .env.local   # add Blob token if testing cloud storage locally (PIN optional, blank = no lock)
 npm run dev                  # http://localhost:3000
 ```
 
@@ -172,15 +173,15 @@ The project is linked to Vercel project `invoice-generator` (team `aditya7615s-p
 Environment variables already configured on Vercel (`production`, `preview`, `development`):
 
 - `BLOB_READ_WRITE_TOKEN`, `BLOB_STORE_ID` (from private store `garg-invoice-blob` connected with `--add-rw-token`)
-- `SHOP_PIN` (set to the shop's chosen secret PIN)
 
-To change the shop PIN:
+`SHOP_PIN` is intentionally **not** set, so the app opens with no PIN lock. To re-enable a PIN lock later:
 
 ```bash
-printf '%s\n' 'YOUR_NEW_PIN' | vercel env rm SHOP_PIN production --yes   # if replacing existing
 printf '%s\n' 'YOUR_NEW_PIN' | vercel env add SHOP_PIN production
 # repeat for preview/development if desired, then redeploy (or push an empty commit)
 vercel deploy --prod --yes
+# To remove the lock again:
+vercel env rm SHOP_PIN production --yes
 ```
 
 To deploy manually:
